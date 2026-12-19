@@ -59,19 +59,25 @@ void menu(int *task, char name[], int *tries) {
 }
 
 void fibonacci(char name[]) {
-    int terms, a = 0, b = 1;
+    int terms;
+    long long int a = 0, b = 1;
 
     printf("\nFIBONACCI \n This program displays the Fibonacci sequence based on the number you enter.");
 
     printf("\n  Hello, %s\n  - Enter a number: ", name);
     terms = abs(readInt());
 
+    while(terms > 91) {
+      printf("\n  Error: Maximum Limit is 91 terms\n  - Try again: ");
+      terms = abs(readInt());
+    }
+
     printf("\n  - Result: \n     ");
     for(int i = 1; i <= terms; i++) {
-        printf("%d", a);
+        printf("%lld", a);
         if(i < terms)
             printf(", ");
-        int next = a + b;
+        long long int next = a + b;
         a = b;
         b = next;
     }
