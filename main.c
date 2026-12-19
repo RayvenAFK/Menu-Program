@@ -107,10 +107,15 @@ void product(char name[]) {
     printf("  - Enter your second number: ");
     num2 = readInt();
 
-    for(int i = 1; i <= num2; i++) {
-        product += num1;
-    }
 
+    for(int i = 1; i <= abs(num2); i++) {
+      if(num2 < 0) {
+        product -= num1;
+      } else {
+          product += num1;
+      }
+    }
+      
     printf("\n  - Result: \n     %d", product);
 }
 
