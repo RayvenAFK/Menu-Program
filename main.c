@@ -205,3 +205,10 @@ int main() {
 
     return 0;
 }
+
+// Navigate Git repo
+// cd ~/storage/shared/MenuProgram
+
+// Compile 
+// gcc main.c -o main
+// ./main
