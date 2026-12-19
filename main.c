@@ -78,22 +78,24 @@ void fibonacci(char name[]) {
 }
 
 void factorial(char name[]) {
-    int num, result = 1;
+    int num;
+    unsigned long long int result = 1;
 
     printf("\nFACTORIAL \n This program displays the Factorial answer base on the number you enter.");
 
     printf("\n  Hello, %s\n  - Enter a number: ", name);
     num = abs(readInt());
 
-    if(num == 1 || num == 0) {
-        result = 1;
-    } else {
-        for(int i = num; i >= 1; i--) {
-            result *= i;
-        }
+    while(num > 20) {
+      printf("\n  Error: Maximum Limit is 20!\n  - Try again: ");
+      num = abs(readInt());
     }
 
-    printf("\n  - Result: \n     %d", result);
+    for(int i = num; i >= 1; i--) {
+      result *= i;
+    }
+
+    printf("\n  - Result: \n     %llu", result);
 }
 
 void product(char name[]) {
