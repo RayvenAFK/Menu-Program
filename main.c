@@ -121,17 +121,23 @@ void occurence(char name[]) {
 
     printf("\n  Hello, %s\n  - Enter a number: ", name);
     num = readInt();
-
+  
     printf("  - Enter a digit: ");
     digit = readInt();
 
-    temp = num;
-    for(int i = 1; i < num; i++) {
-        currentDigit = temp % 10;
-        if(currentDigit == digit)
-            counter++;
-        temp /= 10;
+    while(digit < 0 || digit > 9) {
+      printf("\n  Invalid input\n  - Try again: ");
+      digit = readInt();
     }
+  
+    temp = abs(num);
+    do {
+      currentDigit = temp % 10;
+      if(currentDigit == digit) {
+        counter++;
+      }
+      temp /= 10;
+    } while(temp > 0);
 
     printf("\n  - Result: \n     The occurrence of digit %d to the number %d is %d", digit, num, counter);
 }
@@ -226,7 +232,7 @@ int main() {
 }
 
 // Navigate Git repo
-// cd ~/storage/shared/MenuProgram
+// cd ~/storage/shared/Programs/Menu-Program
 
 // Compile 
 // gcc main.c -o main
