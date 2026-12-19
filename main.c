@@ -2,207 +2,226 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define NAME_SIZE 100
-
-static void divider(void) {
-    printf("\n--------------------------------------\n");
-}
-
-static void clearInput(void) {
+void clearInput() {
     int c;
-    while ((c = getchar()) != '\n' && c != EOF);
+    while((c = getchar()) != '\n' && c != EOF);
 }
 
-static int readInt(void) {
-    int value;
-    while (scanf("%d", &value) != 1) {
+int readInt() {
+    int value, result;
+
+    while((result = scanf("%d", &value)) != 1) {
+        if(result == EOF)
+            exit(0);
         clearInput();
-        printf("  Invalid input\n  - Try again: ");
+        printf("\n  Invalid input\n  - Try again: ");
     }
+    clearInput();
     return value;
 }
 
-int menu(char name[], int *askedName) {
-    int task;
+char readYesNo() {
+    char answer;
 
-    printf("MENU PROGRAM\n");
-    printf(" This Program is a list of multiple tasks at once.\n\n");
-    printf("  1. FIBONACCI\n");
-    printf("  2. FACTORIAL\n");
-    printf("  3. PRODUCT\n");
-    printf("  4. OCCURRENCE\n");
-    printf("  5. PRIME\n");
-    printf("  6. EXIT\n\n");
+    while(1) {
+        if(scanf(" %c", &answer) == EOF)
+            exit(0);
+        clearInput();
+        if(answer == 'Y' || answer == 'y' || answer == 'N' || answer == 'n')
+            return answer;
+        printf("\n  Invalid input\n  - Try again (Y|N): ");
+    }
+}
 
-    if (!*askedName) {
-        printf("  Enter your name: ");
-        fgets(name, NAME_SIZE, stdin);
-        name[strcspn(name, "\n")] = '\0';
-        *askedName = 1;
+void menu(int *task, char name[], int *tries) {
+    printf("MENU PROGRAM");
+    printf("\n This Program is a list of multiple tasks at once.");
+    printf("\n 1. FIBONACCI \n 2. FACTORIAL \n 3. PRODUCT \n 4. OCCURENCE \n 5. PRIME \n 6. EXIT");
+
+    if(*tries == 0) {
+        do {
+            printf("\n  Enter your name: ");
+            fgets(name, 100, stdin);
+            name[strcspn(name, "\n")] = '\0';
+            if(name[0] == '\0')
+                printf("  Invalid input, name cannot be empty.");
+        } while(name[0] == '\0');
+        (*tries)++;
     }
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter the number of your chosen task: ");
-    task = abs(readInt());
+    printf("\n  Hello, %s\n  - Enter the number of your chosen task: ", name);
+    *task = abs(readInt());
 
-    while (task < 1 || task > 6) {
-        printf("\n  Invalid input, %s\n", name);
-        printf("  - Try again (1-6): ");
-        task = abs(readInt());
+    while(*task < 1 || *task > 6) {
+        printf("  Invalid input, %s\n  - Try again (1-6): ", name);
+        *task = abs(readInt());
     }
-    return task;
 }
 
 void fibonacci(char name[]) {
-    int terms;
-    long long a = 0, b = 1;
+    int terms, a = 0, b = 1;
 
-    printf("\nFIBONACCI\n");
-    printf(" This program displays the Fibonacci sequence based on the number you enter.\n\n");
+    printf("\nFIBONACCI \n This program displays the Fibonacci sequence based on the number you enter.");
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter a number: ");
+    printf("\n  Hello, %s\n  - Enter a number: ", name);
     terms = abs(readInt());
 
-    printf("\n  - Result:\n      ");
-    for (int i = 1; i <= terms; i++) {
-        printf("%lld", a);
-        if (i < terms)
+    printf("\n  - Result: \n     ");
+    for(int i = 1; i <= terms; i++) {
+        printf("%d", a);
+        if(i < terms)
             printf(", ");
-        long long next = a + b;
+        int next = a + b;
         a = b;
         b = next;
     }
-    printf("\n");
 }
 
 void factorial(char name[]) {
-    int num;
-    unsigned long long result = 1;
+    int num, result = 1;
 
-    printf("\nFACTORIAL\n");
-    printf(" This program displays the Factorial answer based on the number you enter.\n\n");
+    printf("\nFACTORIAL \n This program displays the Factorial answer base on the number you enter.");
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter a number: ");
+    printf("\n  Hello, %s\n  - Enter a number: ", name);
     num = abs(readInt());
 
-    for (int i = 2; i <= num; i++)
-        result *= i;
+    if(num == 1 || num == 0) {
+        result = 1;
+    } else {
+        for(int i = num; i >= 1; i--) {
+            result *= i;
+        }
+    }
 
-    printf("\n  - Result:\n      %llu\n", result);
+    printf("\n  - Result: \n     %d", result);
 }
 
 void product(char name[]) {
-    int num1, num2;
-    long long product = 0;
+    int num1, num2, product = 0;
 
-    printf("\nPRODUCT (using Addition)\n");
-    printf(" This program reads 2 inputs and finds the multiplication of them using addition.\n\n");
+    printf("\nPRODUCT (using Addition) \n This program reads 2 input and find the multiplication of them using addition.");
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter your first number: ");
+    printf("\n  Hello, %s\n  - Enter your first number: ", name);
     num1 = readInt();
 
     printf("  - Enter your second number: ");
     num2 = readInt();
 
-    int count = abs(num2);
-    for (int i = 1; i <= count; i++)
+    for(int i = 1; i <= num2; i++) {
         product += num1;
+    }
 
-    if (num2 < 0)
-        product = -product;
-
-    printf("\n  - Result:\n      %lld\n", product);
+    printf("\n  - Result: \n     %d", product);
 }
 
-void occurrence(char name[]) {
-    int num, digit, counter = 0;
+void occurence(char name[]) {
+    int num, temp, digit, currentDigit, counter = 0;
 
-    printf("\nOCCURRENCE\n");
-    printf(" This program reads 2 inputs, a Number and a Digit.\n");
-    printf(" Then it will check how many times the digit occurred in the Number.\n\n");
+    printf("\nOCCURRENCE \n This program reads 2 inputs, a Number and a Digit. Then it will check how many times does the digit occurred in the Number.");
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter a number: ");
+    printf("\n  Hello, %s\n  - Enter a number: ", name);
     num = readInt();
 
     printf("  - Enter a digit: ");
     digit = readInt();
 
-    int temp = abs(num);
-    do {
-        if (temp % 10 == digit)
+    temp = num;
+    for(int i = 1; i < num; i++) {
+        currentDigit = temp % 10;
+        if(currentDigit == digit)
             counter++;
         temp /= 10;
-    } while (temp > 0);
+    }
 
-    printf("\n  - Result:\n");
-    printf("      The occurrence of digit %d to the number %d is %d\n", digit, num, counter);
+    printf("\n  - Result: \n     The occurrence of digit %d to the number %d is %d", digit, num, counter);
 }
 
 void prime(char name[]) {
-    int num, isPrime;
+    int num, counter = 0;
 
-    printf("\nPRIME NUMBER\n");
-    printf(" This program checks if the number is a Prime Number or not.\n\n");
+    printf("\nPRIME NUMBER \n This program checks if the number is a Prime Number or Not.");
 
-    printf("  Hello, %s\n", name);
-    printf("  - Enter a number: ");
+    printf("\n  Hello, %s\n  - Enter a number: ", name);
     num = readInt();
 
-    isPrime = (num >= 2);
-    for (int i = 2; isPrime && (long long)i * i <= num; i++) {
-        if (num % i == 0)
-            isPrime = 0;
+    for(int i = 1; i <= num; i++) {
+        if(num % i == 0)
+            counter++;
     }
 
-    printf("\n  - Result:\n");
-    if (isPrime)
-        printf("      Your number is a Prime Number.\n");
-    else
-        printf("      Your number is NOT a Prime Number.\n");
+    if(counter == 2) {
+        printf("\n  Result: \n  - Your number is a Prime Number.");
+    } else {
+        printf("\n  Result: \n  - Your number is NOT a Prime Number.");
+    }
 }
 
 int main() {
-    char name[NAME_SIZE] = "";
-    int askedName = 0;
-    void (*tasks[])(char[]) = { fibonacci, factorial, product, occurrence, prime };
+    int task = 0, tries = 0;
+    char name[100];
+    char tryAgain = 'N';
+    char repeatProgram = 'Y';
 
-    while (1) {
-        int task = menu(name, &askedName);
+    do {
+        menu(&task, name, &tries);
 
-        if (task == 6) {
-            char repeatProgram;
-
-            divider();
-            printf("EXIT\n");
-            printf(" Are you sure you want to exit?\n");
-            printf("  Y: Exit Program.\n");
-            printf("  N: Back to Menu\n");
-            printf("  Choose: ");
-            scanf(" %c", &repeatProgram);
-
-            if (repeatProgram == 'N' || repeatProgram == 'n') {
-                divider();
-                continue;
-            }
-            break;
+        switch(task) {
+            case 1: {
+                do {
+                    printf("\n--------------------------------------");
+                    fibonacci(name);
+                    printf("\n\n  Hello %s \n  - Do you want to try again? Y|N: ", name);
+                    tryAgain = readYesNo();
+                } while(tryAgain == 'Y' || tryAgain == 'y');
+            } break;
+            case 2: {
+                do {
+                    printf("\n--------------------------------------");
+                    factorial(name);
+                    printf("\n\n  Hello %s \n  - Do you want to try again? Y|N: ", name);
+                    tryAgain = readYesNo();
+                } while(tryAgain == 'Y' || tryAgain == 'y');
+            } break;
+            case 3: {
+                do {
+                    printf("\n--------------------------------------");
+                    product(name);
+                    printf("\n\n  Hello %s \n  - Do you want to try again? Y|N: ", name);
+                    tryAgain = readYesNo();
+                } while(tryAgain == 'Y' || tryAgain == 'y');
+            } break;
+            case 4: {
+                do {
+                    printf("\n--------------------------------------");
+                    occurence(name);
+                    printf("\n\n  Hello %s \n  - Do you want to try again? Y|N: ", name);
+                    tryAgain = readYesNo();
+                } while(tryAgain == 'Y' || tryAgain == 'y');
+            } break;
+            case 5: {
+                do {
+                    printf("\n--------------------------------------");
+                    prime(name);
+                    printf("\n\n  Hello %s \n  - Do you want to try again? Y|N: ", name);
+                    tryAgain = readYesNo();
+                } while(tryAgain == 'Y' || tryAgain == 'y');
+            } break;
+            case 6: {
+                printf("\n--------------------------------------");
+                printf("\nEXIT");
+                printf("\n\n Are you sure you want to exit? \n Y: Exit Program. \n N: Back to Menu \n Choose: ");
+                repeatProgram = readYesNo();
+            } break;
         }
 
-        char tryAgain;
-        do {
-            divider();
-            tasks[task - 1](name);
-            printf("\n  Hello, %s\n", name);
-            printf("  - Do you want to try again? Y|N: ");
-            scanf(" %c", &tryAgain);
-        } while (tryAgain == 'Y' || tryAgain == 'y');
+        if(task != 6)
+            printf("\n--------------------------------------\n");
+        else if(repeatProgram == 'N' || repeatProgram == 'n')
+            printf("\n--------------------------------------\n");
 
-        divider();
-    }
+    } while(task != 6 || repeatProgram == 'N' || repeatProgram == 'n');
 
+  printf("Thank you for using our program, %s", name);
     return 0;
 }
 
